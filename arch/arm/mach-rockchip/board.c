@@ -492,8 +492,11 @@ int board_fdt_fixup(void *blob)
 	/*
 	 * The kernel's device tree is not the one U-Boot drew the logo with,
 	 * so do not pass the logo on: switch the display off and let the
-	 * kernel bring the panel up from scratch.
+	 * kernel bring the panel up from scratch. Hold the logo first, or it
+	 * is gone before anyone sees it.
 	 */
+	if (CONFIG_ROCKCHIP_LOGO_HOLD_MS > 0)
+		mdelay(CONFIG_ROCKCHIP_LOGO_HOLD_MS);
 	rockchip_show_bmp(NULL);
 #endif
 #ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT

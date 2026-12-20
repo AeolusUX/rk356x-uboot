@@ -722,6 +722,11 @@ config ROCKCHIP_DISPLAY_OFF_FOR_KERNEL
 	  kernel's device tree describes the display differently from the
 	  one U-Boot uses (for example a ROCKNIX-style panel node).
 
+config ROCKCHIP_LOGO_HOLD_MS
+	int "Milliseconds to keep the logo on before switching off"
+	depends on ROCKCHIP_DISPLAY_OFF_FOR_KERNEL
+	default 0
+
 config ROCKCHIP_HWID_DTB
 	bool "Enable support for selecting DTB by hardware id"
 	depends on ROCKCHIP_RESOURCE_IMAGE
