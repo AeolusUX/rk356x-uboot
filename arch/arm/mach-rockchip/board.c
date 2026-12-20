@@ -44,9 +44,9 @@
 #include <asm/arch/param.h>
 #include <asm/arch/periph.h>
 #include <asm/arch/resource_img.h>
-#ifdef CONFIG_CONSOLE_RECORD
-struct membuff;
-int membuff_getraw(struct membuff *mb, int maxlen, bool update, char **data);
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+extern char vortex_console[];
+extern int vortex_console_len;
 #endif
 #include <asm/arch/rk_atags.h>
 #include <asm/arch/vendor.h>
@@ -444,10 +444,8 @@ static void board_mtd_blk_map_partitions(void)
 int board_init(void)
 {
 	board_debug_init();
-#if defined(CONFIG_CONSOLE_RECORD) && defined(CONFIG_ROCKCHIP_RESOURCE_FROM_FAT)
-	/* Keep U-Boot's output so it can be handed to Linux (no serial). */
-	gd->flags |= GD_FLG_RECORD;
-	rockchip_fat_log("rec:%d ", gd->console_out.start ? 1 : 0);
+#if defined(CONFIG_ROCKCHIP_RESOURCE_FROM_FAT)
+	rockchip_fat_log("flags:%lx ", (unsigned long)gd->flags);
 #endif
 
 #ifdef DEBUG
@@ -515,30 +513,18 @@ int board_fdt_fixup(void *blob)
 		if (chosen >= 0)
 			fdt_setprop_string(blob, chosen, "vortex,uboot-log",
 					   rockchip_fat_log_get());
-#ifdef CONFIG_CONSOLE_RECORD
-		if (chosen >= 0 && gd->console_out.start) {
-			char *data;
-			int len;
+		if (chosen >= 0 && vortex_console_len > 0) {
+			int r1, r2;
 
-			putc('\0');
-			len = membuff_getraw((struct membuff *)&gd->console_out,
-					     CONFIG_CONSOLE_RECORD_OUT_SIZE,
-					     false, &data);
-			if (len > 0) {
-				int r1, r2;
-
-				r1 = fdt_increase_size(blob, len + 256);
-				chosen = fdt_find_or_add_subnode(blob, 0, "chosen");
-				r2 = fdt_setprop(blob, chosen, "vortex,uboot-console",
-						 data, len);
-				rockchip_fat_log("con:%d,%d,%d ", len, r1, r2);
-			} else {
-				rockchip_fat_log("con:empty ");
-			}
+			vortex_console[vortex_console_len] = '\0';
+			r1 = fdt_increase_size(blob, vortex_console_len + 256);
+			chosen = fdt_find_or_add_subnode(blob, 0, "chosen");
+			r2 = fdt_setprop(blob, chosen, "vortex,uboot-console",
+					 vortex_console, vortex_console_len + 1);
+			rockchip_fat_log("con:%d,%d,%d ", vortex_console_len, r1, r2);
 			fdt_setprop_string(blob, chosen, "vortex,uboot-log",
 					   rockchip_fat_log_get());
 		}
-#endif
 	}
 #endif
 #if defined(CONFIG_DRM_ROCKCHIP) && defined(CONFIG_ROCKCHIP_DISPLAY_OFF_FOR_KERNEL)

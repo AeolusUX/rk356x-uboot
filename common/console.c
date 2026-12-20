@@ -512,8 +512,20 @@ static inline void pre_console_putc(const char c) {}
 static inline void print_pre_console_buffer(int flushpoint) {}
 #endif
 
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+/* Everything U-Boot prints, kept for Linux (the Vortex has no serial). */
+char vortex_console[0xc000];
+int vortex_console_len;
+#endif
+
 void putc(const char c)
 {
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+	/* BSS is only usable after relocation */
+	if (gd && (gd->flags & GD_FLG_RELOC) &&
+	    vortex_console_len < (int)sizeof(vortex_console) - 1)
+		vortex_console[vortex_console_len++] = c;
+#endif
 	if (!gd || gd->flags & GD_FLG_DISABLE_CONSOLE)
 		return;
 
