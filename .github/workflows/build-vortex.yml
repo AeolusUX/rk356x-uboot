@@ -39,7 +39,7 @@ jobs:
           ini=../rkbin/RKBOOT/RK3566MINIALL.ini
           ddr=$(sed -n 's/^FlashData=//p' "$ini" | tr -d '\r')
           spl=$(sed -n 's/^FlashBoot=//p' "$ini" | tr -d '\r')
-          ./tools/mkimage -n rk3568 -T rksd -d "../rkbin/${ddr}:../rkbin/${spl}" idbloader.img
+          ./tools/mkimage -n rk356x -T rksd -d "../rkbin/${ddr}:../rkbin/${spl}" idbloader.img
           mkdir -p ../out
           cp idbloader.img uboot.img ../out/
           {
