@@ -495,6 +495,17 @@ int board_fdt_fixup(void *blob)
 	 * kernel bring the panel up from scratch.
 	 */
 	rockchip_show_bmp(NULL);
+#endif
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+	{
+		int chosen = fdt_find_or_add_subnode(blob, 0, "chosen");
+
+		if (chosen >= 0)
+			fdt_setprop_string(blob, chosen, "vortex,uboot-log",
+					   rockchip_fat_log_get());
+	}
+#endif
+#if defined(CONFIG_DRM_ROCKCHIP) && defined(CONFIG_ROCKCHIP_DISPLAY_OFF_FOR_KERNEL)
 #elif defined(CONFIG_DRM_ROCKCHIP)
 	rockchip_display_fixup(blob);
 #endif

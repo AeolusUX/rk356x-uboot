@@ -515,6 +515,7 @@ int rockchip_read_dtb_file(void *fdt_addr)
 	if (rockchip_read_fat_file(fdt_addr, "rk-kernel.dtb", 0, 0) > 0 &&
 	    !fdt_check_header(fdt_addr)) {
 		printf("DTB(FAT): rk-kernel.dtb\n");
+		rockchip_fat_log("dtb=fat ");
 		ret = 0;
 	}
 #endif

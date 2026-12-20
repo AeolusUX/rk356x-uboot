@@ -1193,6 +1193,9 @@ static int load_bmp_logo(struct logo_info *logo, const char *bmp_name)
 		return -ENOMEM;
 
 	len = rockchip_read_resource_file(header, bmp_name, 0, RK_BLK_SIZE);
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+	rockchip_fat_log("bmp:%s=%d ", bmp_name, len);
+#endif
 	if (len != RK_BLK_SIZE) {
 		ret = -EINVAL;
 		goto free_header;

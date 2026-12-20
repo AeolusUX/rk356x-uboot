@@ -548,6 +548,26 @@ static struct resource_file *get_file_info(const char *name)
  * file on the boot (FAT) partition replaces the one in resource.img.
  * @offset is in 512-byte blocks, @len in bytes (<= 0: whole file).
  */
+static char fat_log[512];
+
+/* A short trace of what U-Boot read, passed to Linux in /chosen. */
+void rockchip_fat_log(const char *fmt, ...)
+{
+	size_t n = strlen(fat_log);
+	va_list args;
+
+	if (n >= sizeof(fat_log) - 1)
+		return;
+	va_start(args, fmt);
+	vsnprintf(fat_log + n, sizeof(fat_log) - n, fmt, args);
+	va_end(args);
+}
+
+const char *rockchip_fat_log_get(void)
+{
+	return fat_log;
+}
+
 int rockchip_read_fat_file(void *buf, const char *name, int offset, int len)
 {
 	struct blk_desc *dev_desc;
@@ -557,8 +577,10 @@ int rockchip_read_fat_file(void *buf, const char *name, int offset, int len)
 	int part;
 
 	dev_desc = rockchip_get_bootdev();
-	if (!dev_desc || !name)
+	if (!dev_desc || !name) {
+		rockchip_fat_log("%s:nodev ", name ? name : "?");
 		return -ENODEV;
+	}
 
 	snprintf(path, sizeof(path), "/%s", name);
 	off = (loff_t)offset * dev_desc->blksz;
@@ -572,11 +594,16 @@ int rockchip_read_fat_file(void *buf, const char *name, int offset, int len)
 			len = size - off;
 		if (fs_set_blk_dev_with_part(dev_desc, part))
 			return -EIO;
-		if (fs_read(path, map_to_sysmem(buf), off, len, &actread))
+		if (fs_read(path, map_to_sysmem(buf), off, len, &actread)) {
+			rockchip_fat_log("%s:p%d:readerr ", name, part);
 			return -EIO;
+		}
+		if (!offset)
+			rockchip_fat_log("%s:p%d:%d ", name, part, (int)actread);
 		return (int)actread;
 	}
 
+	rockchip_fat_log("%s:none(if%d) ", name, dev_desc->if_type);
 	return -ENOENT;
 }
 #endif

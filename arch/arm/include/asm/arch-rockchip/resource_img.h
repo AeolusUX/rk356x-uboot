@@ -40,6 +40,8 @@ int rockchip_read_resource_file(void *buf, const char *name, int offset, int len
 
 #ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
 int rockchip_read_fat_file(void *buf, const char *name, int offset, int len);
+void rockchip_fat_log(const char *fmt, ...);
+const char *rockchip_fat_log_get(void);
 #endif
 
 /*
