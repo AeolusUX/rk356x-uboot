@@ -704,6 +704,24 @@ config ROCKCHIP_EARLY_DISTRO_DTB_PATH
 	  "DTB file path in the bootable partition image"
 endif
 
+config ROCKCHIP_RESOURCE_FROM_FAT
+	bool "Read logo and kernel dtb files from the boot partition"
+	depends on ROCKCHIP_RESOURCE_IMAGE && CMD_FS_GENERIC
+	default n
+	help
+	  Look for logo.bmp, logo_kernel.bmp and rk-kernel.dtb in the root
+	  of the boot device's partitions before the resource image, so the
+	  logo can be changed by replacing a file.
+
+config ROCKCHIP_DISPLAY_OFF_FOR_KERNEL
+	bool "Switch the display off before starting the kernel"
+	depends on DRM_ROCKCHIP
+	default n
+	help
+	  Do not hand the U-Boot logo over to the kernel. Use this when the
+	  kernel's device tree describes the display differently from the
+	  one U-Boot uses (for example a ROCKNIX-style panel node).
+
 config ROCKCHIP_HWID_DTB
 	bool "Enable support for selecting DTB by hardware id"
 	depends on ROCKCHIP_RESOURCE_IMAGE

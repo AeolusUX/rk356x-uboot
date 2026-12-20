@@ -38,6 +38,10 @@ int resource_create_ram_list(struct blk_desc *dev_desc, void *rsce_hdr);
  */
 int rockchip_read_resource_file(void *buf, const char *name, int offset, int len);
 
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+int rockchip_read_fat_file(void *buf, const char *name, int offset, int len);
+#endif
+
 /*
  * rockchip_read_resource_dtb() - read dtb file
  *

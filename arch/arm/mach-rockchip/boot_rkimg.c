@@ -510,6 +510,14 @@ int rockchip_read_dtb_file(void *fdt_addr)
 	u32 size;
 	int ret = -1;
 
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+	hash_size = 0;
+	if (rockchip_read_fat_file(fdt_addr, "rk-kernel.dtb", 0, 0) > 0 &&
+	    !fdt_check_header(fdt_addr)) {
+		printf("DTB(FAT): rk-kernel.dtb\n");
+		ret = 0;
+	}
+#endif
 #ifdef CONFIG_ROCKCHIP_FIT_IMAGE
 	if (ret) {
 		hash_size = 0;

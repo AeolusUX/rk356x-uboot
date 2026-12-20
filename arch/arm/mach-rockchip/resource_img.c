@@ -16,6 +16,10 @@
 #include <dm/ofnode.h>
 #include <linux/list.h>
 #include <asm/arch/resource_img.h>
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+#include <fs.h>
+#include <mapmem.h>
+#endif
 
 DECLARE_GLOBAL_DATA_PTR;
 
@@ -537,6 +541,46 @@ static struct resource_file *get_file_info(const char *name)
 	return NULL;
 }
 
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+/*
+ * Read a resource file (logo.bmp, logo_kernel.bmp, rk-kernel.dtb) from
+ * the root of the first partition of the boot device that has it, so a
+ * file on the boot (FAT) partition replaces the one in resource.img.
+ * @offset is in 512-byte blocks, @len in bytes (<= 0: whole file).
+ */
+int rockchip_read_fat_file(void *buf, const char *name, int offset, int len)
+{
+	struct blk_desc *dev_desc;
+	char path[64];
+	loff_t size, actread;
+	loff_t off;
+	int part;
+
+	dev_desc = rockchip_get_bootdev();
+	if (!dev_desc || !name)
+		return -ENODEV;
+
+	snprintf(path, sizeof(path), "/%s", name);
+	off = (loff_t)offset * dev_desc->blksz;
+
+	for (part = 1; part <= 16; part++) {
+		if (fs_set_blk_dev_with_part(dev_desc, part))
+			continue;
+		if (fs_size(path, &size) || size <= off)
+			continue;
+		if (len <= 0 || len > size - off)
+			len = size - off;
+		if (fs_set_blk_dev_with_part(dev_desc, part))
+			return -EIO;
+		if (fs_read(path, map_to_sysmem(buf), off, len, &actread))
+			return -EIO;
+		return (int)actread;
+	}
+
+	return -ENOENT;
+}
+#endif
+
 /*
  * read file from resource partition
  * @buf: destination buf to store file data;
@@ -552,6 +596,13 @@ int rockchip_read_resource_file(void *buf, const char *name,
 	int ret = 0;
 	int blks;
 	ulong src;
+
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+	ret = rockchip_read_fat_file(buf, name, offset, len);
+	if (ret > 0)
+		return ret;
+	ret = 0;
+#endif
 
 	file = get_file_info(name);
 	if (!file) {

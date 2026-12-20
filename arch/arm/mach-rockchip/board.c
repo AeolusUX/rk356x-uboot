@@ -488,7 +488,14 @@ int interrupt_debugger_init(void)
 int board_fdt_fixup(void *blob)
 {
 	/* Common fixup for DRM */
-#ifdef CONFIG_DRM_ROCKCHIP
+#if defined(CONFIG_DRM_ROCKCHIP) && defined(CONFIG_ROCKCHIP_DISPLAY_OFF_FOR_KERNEL)
+	/*
+	 * The kernel's device tree is not the one U-Boot drew the logo with,
+	 * so do not pass the logo on: switch the display off and let the
+	 * kernel bring the panel up from scratch.
+	 */
+	rockchip_show_bmp(NULL);
+#elif defined(CONFIG_DRM_ROCKCHIP)
 	rockchip_display_fixup(blob);
 #endif
 
