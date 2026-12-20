@@ -440,6 +440,11 @@ static void board_mtd_blk_map_partitions(void)
 int board_init(void)
 {
 	board_debug_init();
+#if defined(CONFIG_CONSOLE_RECORD) && defined(CONFIG_ROCKCHIP_RESOURCE_FROM_FAT)
+	/* Keep U-Boot's output so it can be handed to Linux (no serial). */
+	if (gd->console_out.start)
+		gd->flags |= GD_FLG_RECORD;
+#endif
 
 #ifdef DEBUG
 	soc_clk_dump();
@@ -506,6 +511,22 @@ int board_fdt_fixup(void *blob)
 		if (chosen >= 0)
 			fdt_setprop_string(blob, chosen, "vortex,uboot-log",
 					   rockchip_fat_log_get());
+#ifdef CONFIG_CONSOLE_RECORD
+		if (chosen >= 0 && gd->console_out.start) {
+			char *data;
+			int len;
+
+			putc('\0');
+			len = membuff_getraw((struct membuff *)&gd->console_out,
+					     CONFIG_CONSOLE_RECORD_OUT_SIZE,
+					     false, &data);
+			if (len > 0) {
+				fdt_increase_size(blob, len + 64);
+				fdt_setprop(blob, chosen, "vortex,uboot-console",
+					    data, len);
+			}
+		}
+#endif
 	}
 #endif
 #if defined(CONFIG_DRM_ROCKCHIP) && defined(CONFIG_ROCKCHIP_DISPLAY_OFF_FOR_KERNEL)
@@ -686,6 +707,7 @@ int board_init_f_boot_flags(void)
 
 #if defined(CONFIG_USB_GADGET) && defined(CONFIG_USB_GADGET_DWC2_OTG)
 #include <fdt_support.h>
+#include <membuff.h>
 #include <usb.h>
 #include <usb/dwc2_udc.h>
 
