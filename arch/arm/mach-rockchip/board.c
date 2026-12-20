@@ -44,6 +44,10 @@
 #include <asm/arch/param.h>
 #include <asm/arch/periph.h>
 #include <asm/arch/resource_img.h>
+#ifdef CONFIG_CONSOLE_RECORD
+struct membuff;
+int membuff_getraw(struct membuff *mb, int maxlen, bool update, char **data);
+#endif
 #include <asm/arch/rk_atags.h>
 #include <asm/arch/vendor.h>
 #ifdef CONFIG_ROCKCHIP_EINK_DISPLAY
@@ -707,7 +711,6 @@ int board_init_f_boot_flags(void)
 
 #if defined(CONFIG_USB_GADGET) && defined(CONFIG_USB_GADGET_DWC2_OTG)
 #include <fdt_support.h>
-#include <membuff.h>
 #include <usb.h>
 #include <usb/dwc2_udc.h>
 
