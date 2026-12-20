@@ -16,15 +16,18 @@ jobs:
       - name: Install build tools
         run: |
           sudo apt-get update
-          sudo apt-get install -y bc bison flex device-tree-compiler python3 python-is-python3 libssl-dev
+          sudo apt-get install -y bc bison flex device-tree-compiler python3 python-is-python3 libssl-dev gcc-aarch64-linux-gnu binutils-aarch64-linux-gnu
 
-      - name: Get rkbin and the Linaro 6.3 toolchain
+      - name: Get rkbin and point make.sh at the system cross compiler
         run: |
           git clone --depth 1 https://github.com/christianhaitian/rkbin.git rkbin
-          mkdir -p prebuilts/gcc/linux-x86/aarch64
-          curl -fsSL -o gcc.tar.xz https://releases.linaro.org/components/toolchain/binaries/6.3-2017.05/aarch64-linux-gnu/gcc-linaro-6.3.1-2017.05-x86_64_aarch64-linux-gnu.tar.xz
-          tar -xJf gcc.tar.xz -C prebuilts/gcc/linux-x86/aarch64/
-          rm gcc.tar.xz
+          # releases.linaro.org is gone; make.sh only needs this folder to
+          # hold aarch64-linux-gnu-* tools, so link Ubuntu's in.
+          d=prebuilts/gcc/linux-x86/aarch64/gcc-linaro-6.3.1-2017.05-x86_64_aarch64-linux-gnu/bin
+          mkdir -p "$d"
+          for t in /usr/bin/aarch64-linux-gnu-*; do ln -s "$t" "$d/$(basename "$t")"; done
+          ls "$d" | head
+          aarch64-linux-gnu-gcc --version | head -1
 
       - name: Build
         working-directory: rk356x-uboot
