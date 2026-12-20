@@ -818,7 +818,8 @@ int bootm_board_start(void)
 	 * we switch to uart debug function in order to print it after loading
 	 * images.
 	 */
-#if defined(CONFIG_CONSOLE_RECORD)
+/* The Vortex keeps the record for Linux (/chosen), and its SD pins are not the UART. */
+#if defined(CONFIG_CONSOLE_RECORD) && !defined(CONFIG_ROCKCHIP_RESOURCE_FROM_FAT)
 	if (!strcmp("mmc", env_get("devtype")) &&
 	    !strcmp("1", env_get("devnum"))) {
 		printf("IOMUX: sdmmc => uart debug");
