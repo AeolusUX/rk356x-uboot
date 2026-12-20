@@ -1315,12 +1315,18 @@ int rockchip_show_logo(void)
 	struct display_state *s;
 	int ret = 0;
 
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+	rockchip_fat_log("displays:%d ", list_empty(&rockchip_display_list) ? 0 : 1);
+#endif
 	list_for_each_entry(s, &rockchip_display_list, head) {
 		s->logo.mode = s->logo_mode;
 		if (load_bmp_logo(&s->logo, s->ulogo_name))
 			printf("failed to display uboot logo\n");
 		else
 			ret = display_logo(s);
+#ifdef CONFIG_ROCKCHIP_RESOURCE_FROM_FAT
+		rockchip_fat_log("show:%s=%d ", s->ulogo_name, ret);
+#endif
 
 		/* Load kernel bmp in rockchip_display_fixup() later */
 	}

@@ -446,8 +446,8 @@ int board_init(void)
 	board_debug_init();
 #if defined(CONFIG_CONSOLE_RECORD) && defined(CONFIG_ROCKCHIP_RESOURCE_FROM_FAT)
 	/* Keep U-Boot's output so it can be handed to Linux (no serial). */
-	if (gd->console_out.start)
-		gd->flags |= GD_FLG_RECORD;
+	gd->flags |= GD_FLG_RECORD;
+	rockchip_fat_log("rec:%d ", gd->console_out.start ? 1 : 0);
 #endif
 
 #ifdef DEBUG
@@ -525,10 +525,18 @@ int board_fdt_fixup(void *blob)
 					     CONFIG_CONSOLE_RECORD_OUT_SIZE,
 					     false, &data);
 			if (len > 0) {
-				fdt_increase_size(blob, len + 64);
-				fdt_setprop(blob, chosen, "vortex,uboot-console",
-					    data, len);
+				int r1, r2;
+
+				r1 = fdt_increase_size(blob, len + 256);
+				chosen = fdt_find_or_add_subnode(blob, 0, "chosen");
+				r2 = fdt_setprop(blob, chosen, "vortex,uboot-console",
+						 data, len);
+				rockchip_fat_log("con:%d,%d,%d ", len, r1, r2);
+			} else {
+				rockchip_fat_log("con:empty ");
 			}
+			fdt_setprop_string(blob, chosen, "vortex,uboot-log",
+					   rockchip_fat_log_get());
 		}
 #endif
 	}
